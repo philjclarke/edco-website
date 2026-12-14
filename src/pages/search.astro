@@ -137,11 +137,11 @@ const types = ['What you’re trying to achieve', 'Products & networks', 'Insigh
 
   const card = (r) => {
     const subs = (r.sub_results ?? []).filter((s) => s.url !== r.url && s.title).slice(0, 3);
-    // Its Type as a small label, like the article cards' "Insight": a label,
+    // Its Type as a small label, styled like the section labels: a label,
     // not a chip, so it doesn't look like another filter.
     const type = r.filters?.Type?.[0];
     return `<li class="group relative rounded-2xl border border-line bg-paper p-6 transition-colors hover:border-orange has-[a:focus-visible]:border-orange has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-navy-900">
-      ${type ? `<p class="eyebrow mb-2 text-ink-muted">${escape(type)}</p>` : ''}
+      ${type ? `<p class="eyebrow grad-text mb-2">${escape(type)}</p>` : ''}
       <h2 class="font-display text-lg font-semibold leading-snug"><a href="${escape(r.url)}" class="transition-colors group-hover:text-orange after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">${escape(r.meta?.title || r.url)}</a></h2>
       <p class="mt-2 text-sm text-ink-muted [&_mark]:rounded-[0.2em] [&_mark]:bg-orange/20 [&_mark]:px-[0.1em] [&_mark]:text-inherit">${r.excerpt}</p>
       ${subs.length ? `<ul class="relative z-10 mt-3 space-y-1 border-l-2 border-line pl-4 text-sm">${subs.map((s) => `<li><a href="${escape(s.url)}" class="font-medium hover:text-orange">${escape(s.title)}</a></li>`).join('')}</ul>` : ''}
