@@ -49,12 +49,24 @@ const shown = suggestions.length ? suggestions : ['Education IQ', 'SPIRIT', 'Mar
     const ui = new PagefindUI({ element: '#search', pageSize: 10, showSubResults: true, showImages: false, resetStyles: false }); // 10 results before Load more (Pagefind's default is 5)
     const suggestions = document.getElementById('search-suggestions');
     // Pagefind's box has no id; give it one so the label above names it, and
-    // show the suggestions only while it's empty.
+    // show the suggestions only while it's empty. The search goes in the
+    // address (?q=…) so results can be shared, and Back returns to them;
+    // replaceState, so typing doesn't add a history entry per letter.
     const wire = () => {
       const input = document.querySelector('#search input[type="text"], #search input[type="search"]');
       if (!input) return requestAnimationFrame(wire);
       input.id = 'search-input';
-      const sync = () => (suggestions.hidden = input.value.trim() !== '');
+      const remember = (q) => {
+        const url = new URL(location.href);
+        if (q) url.searchParams.set('q', q);
+        else url.searchParams.delete('q');
+        history.replaceState(null, '', url);
+      };
+      const sync = () => {
+        const q = input.value.trim();
+        suggestions.hidden = q !== '';
+        remember(q);
+      };
       input.addEventListener('input', sync);
       // Pagefind's Clear button empties the box without an input event.
       document.getElementById('search').addEventListener('click', () => setTimeout(sync, 0));
@@ -62,7 +74,13 @@ const shown = suggestions.length ? suggestions : ['Education IQ', 'SPIRIT', 'Mar
         b.addEventListener('click', () => {
           ui.triggerSearch(b.dataset.suggest);
           suggestions.hidden = true;
+          remember(b.dataset.suggest);
         });
+      }
+      const q = new URLSearchParams(location.search).get('q')?.trim();
+      if (q) {
+        ui.triggerSearch(q);
+        suggestions.hidden = true;
       }
     };
     wire();
