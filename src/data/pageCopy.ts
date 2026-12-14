@@ -27,7 +27,16 @@ export interface SiteCopy {
 export async function loadSiteCopy(ref?: string): Promise<SiteCopy> {
   const load = async (id: string) => {
     const spec = specs.find((s) => s.id === id)!;
-    return shapeOf(spec, (await client.getSingle(id, ref ? { ref } : {})).data);
+    // A page unpublished in Prismic (e.g. Case studies while it's hidden) mustn't
+    // stop the whole site building: its copy comes back empty instead.
+    const doc = await client.getSingle(id, ref ? { ref } : {}).catch((e) => {
+      if (id !== 'site_settings' && e instanceof Error && /No documents were returned/.test(e.message)) {
+        console.warn(`[prismic] ${id} isn't published; building without its copy.`);
+        return { data: {} };
+      }
+      throw e;
+    });
+    return shapeOf(spec, doc.data);
   };
   const ids = ['site_settings', ...Object.keys(KEYS)];
   const [settings, ...rest] = await Promise.all(ids.map(load));
