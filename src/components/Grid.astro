@@ -8,23 +8,31 @@
   don't have to remember the negative-margin trick that keeps a part-filled
   last row from showing a stray edge.
 
-  Given the number of items, a part-filled last row is made up with empty
-  ruled cells, so the column lines run to the bottom instead of the last cell
-  seeming to span the row. How many depends on the columns at each width, so
-  each filler shows only at the widths that need it.
+  Given the number of items, there are never empty cells: the columns change to
+  a count that divides the items evenly where a sensible one does (four steps
+  sit four across, ten sit two across), and otherwise the last item widens to
+  finish the row. Staff feedback, Dec 2026: empty ruled cells read as missing
+  content.
 */
 interface Props {
   cols?: 2 | 3 | 4 | 5 | 6;
   tone?: 'dark' | 'light';
   as?: 'div' | 'ul' | 'ol' | 'dl';
-  /** How many items there are, to fill out a part-filled last row. */
+  /** How many items there are, so the columns can fit them without gaps. */
   count?: number;
   class?: string;
 }
 const { cols = 3, tone = 'light', as: Tag = 'div', count, class: cls = '' } = Astro.props as Props;
 const dark = tone === 'dark';
 
-const columns = {
+// Desktop columns: the requested number if the items fill it, else the nearest
+// of two to four that they do fill (wider first on a tie), else as requested.
+const fits = (c: number) => !!count && count >= c && count % c === 0;
+const nearest = [2, 3, 4].filter((c) => c !== cols).sort((a, b) => Math.abs(a - cols) - Math.abs(b - cols) || b - a);
+const lg = !count || fits(cols) ? cols : (nearest.find(fits) ?? cols);
+const sm = lg === 6 ? 3 : 2;
+
+const columns: Record<number, string> = {
   2: 'sm:grid-cols-2',
   3: 'sm:grid-cols-2 lg:grid-cols-3',
   4: 'sm:grid-cols-2 lg:grid-cols-4',
@@ -32,22 +40,30 @@ const columns = {
   6: 'sm:grid-cols-3 lg:grid-cols-6',
 };
 
-// Columns at the sm and lg widths (one column below sm needs no filling).
-const perRow = { 2: [2, 2], 3: [2, 3], 4: [2, 4], 5: [2, 5], 6: [3, 6] }[cols];
-const short = (n: number) => (count ? (n - (count % n)) % n : 0);
-const [smFill, lgFill] = perRow.map(short);
-const fillers = Array.from({ length: Math.max(smFill, lgFill) }, (_, i) => [
-  'hidden',
-  i < smFill && 'sm:block',
-  i < lgFill ? 'lg:block' : 'lg:hidden',
-]);
-const Filler = Tag === 'ul' || Tag === 'ol' ? 'li' : 'div';
+// The last item widens over whatever its row leaves empty, at each width.
+// Written out in full so Tailwind finds the classes.
+const smSpan: Record<number, string> = {
+  1: 'sm:[&>*:last-child]:col-span-1',
+  2: 'sm:[&>*:last-child]:col-span-2',
+  3: 'sm:[&>*:last-child]:col-span-3',
+};
+const lgSpan: Record<number, string> = {
+  1: 'lg:[&>*:last-child]:col-span-1',
+  2: 'lg:[&>*:last-child]:col-span-2',
+  3: 'lg:[&>*:last-child]:col-span-3',
+  4: 'lg:[&>*:last-child]:col-span-4',
+  5: 'lg:[&>*:last-child]:col-span-5',
+};
+const spanFor = (n: number) => (count ? n - (count % n || n) + 1 : 1);
+const [smWide, lgWide] = [spanFor(sm), lg === 2 ? spanFor(sm) : spanFor(lg)];
+const spans = [smWide > 1 && smSpan[smWide], (lgWide > 1 || smWide > 1) && lgSpan[lgWide]];
 ---
 
 <Tag
   class:list={[
     'grid overflow-hidden rounded-card border',
-    columns[cols],
+    columns[lg],
+    ...spans,
     dark ? 'border-navy-700 bg-navy-900' : 'border-line bg-paper',
     // Each cell draws its own bottom and right hairline, then pulls it back a
     // pixel so it lands under the neighbour's — or under the outer border on
@@ -61,5 +77,4 @@ const Filler = Tag === 'ul' || Tag === 'ol' ? 'li' : 'div';
   ]}
 >
   <slot />
-  {fillers.map((c) => <Filler class:list={c} aria-hidden="true" />)}
 </Tag>
