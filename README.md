@@ -266,6 +266,13 @@ end of `npm run build`).
   [PageView.astro](src/components/PageView.astro)).
 - **Suggested searches** under the empty box come from Prismic (Search →
   Suggested searches), with six defaults until some are set.
+- **The interface is our own**, over Pagefind's search API, not its
+  ready-made UI. That UI combines filters with AND, so choosing two types
+  found nothing. Here the type chips combine with OR, and each shows its
+  count for the search (types with none are hidden). Results come 10 at a
+  time with Load more, and each whole card is a link. The search and types
+  go in the address (`?q=…&type=…`), so results can be shared. If you add a
+  Type in `searchTypeOf`, add it to the list at the top of search.astro too.
 
 The Insights & opinion archive (a Content listing with *Show every article*
 on) has its own search box over the cards, and pinned articles (Preview tab →
