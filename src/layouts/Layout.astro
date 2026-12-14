@@ -12,9 +12,15 @@ interface Props {
   description?: string;
   /** Dark headers sit on dark heroes; light headers on white pages. */
   headerTone?: 'dark' | 'light';
+  /** What kind of page this is, for the search page's filter (e.g. "Products"). */
+  searchType?: string;
 }
 
-const { title, description = '', headerTone = 'dark' } = Astro.props;
+const { title, description = '', headerTone = 'dark', searchType } = Astro.props;
+// Site search (Pagefind) indexes only what's inside a data-pagefind-body, so the
+// header, menu and footer never show up in results. Internal and utility pages
+// leave it off, which keeps them out of search altogether.
+const searchable = !/^\/(prototype|preview|slice-simulator|search|404)(\/|$)/.test(Astro.url.pathname);
 const fullTitle = title === 'home' ? 'The Education Company' : `${title} | EdCo`;
 const canonical = new URL(pagePath(Astro.locals, Astro.url), Astro.site);
 // A Prismic draft preview: kept out of search engines, with Prismic's toolbar
@@ -35,6 +41,11 @@ const preview = Astro.locals.prismicPreview;
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content="website" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- The logo's starburst (public/favicon.ico and friends). -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {(preview || !site.indexable) && <meta name="robots" content="noindex, nofollow" />}
     {preview && <script is:inline async defer src={`https://static.cdn.prismic.io/prismic.js?new=true&repo=${repositoryName}`} />}
     {!preview && <Analytics />}
@@ -65,7 +76,11 @@ const preview = Astro.locals.prismicPreview;
       )
     }
     <Header tone={headerTone} />
-    <main id="main">
+    <main id="main" data-pagefind-body={searchable ? '' : undefined}>
+      {/* Results are titled with the page's name (e.g. "SPIRIT CRM"), not its banner headline. */}
+      {/* Read from attributes, so neither label ends up in the indexed text or excerpts. */}
+      {searchable && <span hidden data-pagefind-meta="title[data-name]" data-name={title === 'home' ? 'Home' : title} />}
+      {searchable && <span hidden data-pagefind-filter="Type[data-type]" data-type={searchType ?? 'About EdCo'} />}
       <slot />
     </main>
     <Footer />

@@ -23,11 +23,19 @@ const d = doc.data as Record<string, any>;
 const slices = (d.slices ?? []) as any[];
 const context = contextOf(await pages(Astro.locals), doc);
 const title = doc.type === 'home_page' ? 'home' : textOf(d.meta_title) || context.title;
+// The search page's "Type" filter: what a visitor would call this kind of page.
+function searchTypeOf(type: string): string {
+  if (type === 'product' || type === 'products_hub') return 'Products & networks';
+  if (type === 'capability' || type === 'capabilities_hub') return 'Capabilities';
+  if (type === 'insight' || type === 'opinion' || type === 'insights_section' || type === 'what_we_think_page') return 'Insights & opinion';
+  if (type === 'outcome' || type === 'outcomes_hub') return 'What you’re trying to achieve';
+  return 'About EdCo';
+}
 // Customer logins carries its own page heading.
 if (!slices.some((s) => s.slice_type === 'banner' || s.slice_type === 'customer_logins')) console.warn(`[prismic] ${doc.type} ${doc.uid ?? ''} has no Banner component.`);
 ---
 
-<Layout title={title} description={textOf(d.meta_description) || context.preview.text}>
+<Layout title={title} description={textOf(d.meta_description) || context.preview.text} searchType={searchTypeOf(doc.type)}>
   <Slices slices={slices} context={context} />
   {(pageTypeOf(doc.type) as { closingCta?: boolean } | undefined)?.closingCta !== false && !slices.some((s) => s.slice_type === 'cta_band') && <CtaBand />}
 </Layout>

@@ -115,6 +115,21 @@ export const specs: DocSpec[] = [
         tab: "Body",
         path: "body",
       },
+      // Shown under the empty search box, so visitors can see what's worth
+      // searching for. Each one runs that search when clicked.
+      suggestions: {
+        kind: "group",
+        label: "Suggested searches (shown under the empty box)",
+        tab: "Body",
+        path: "suggestions",
+        strings: true,
+        fields: {
+          text: {
+            kind: "text",
+            label: "Search for",
+          },
+        },
+      },
     },
   },
   {
@@ -193,6 +208,11 @@ export const specs: DocSpec[] = [
             kind: "boolean",
             label: "Verified",
             key: "verified",
+          },
+          link: {
+            kind: "link",
+            label: "Link (optional), e.g. to the page that explains it",
+            key: "href",
           },
         },
       },
