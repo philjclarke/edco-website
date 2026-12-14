@@ -29,7 +29,19 @@ const people = ((p.people ?? []) as any[])
       .join('')
       .toUpperCase(),
   }));
-const cols = people.length % 4 === 0 || people.length > 6 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+// People per row on a wide screen: the editor's choice, or 4 when that fills
+// the rows (or there are many), otherwise 3. Narrower screens step down.
+// Whole class names, so Tailwind finds them.
+const COLS: Record<string, { cls: string; sizes: string }> = {
+  '2': { cls: 'sm:grid-cols-2', sizes: '(min-width: 640px) 45vw, 90vw' },
+  '3': { cls: 'sm:grid-cols-2 lg:grid-cols-3', sizes: '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw' },
+  '4': { cls: 'sm:grid-cols-2 lg:grid-cols-4', sizes: '(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw' },
+  '5': { cls: 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5', sizes: '(min-width: 1024px) 18vw, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 90vw' },
+  '6': { cls: 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6', sizes: '(min-width: 1024px) 15vw, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 90vw' },
+};
+const auto = people.length % 4 === 0 || people.length > 6 ? '4' : '3';
+const cols = COLS[p.columns] ?? COLS[auto];
+const many = cols === COLS['5'] || cols === COLS['6'];
 ---
 
 {
@@ -38,13 +50,13 @@ const cols = people.length % 4 === 0 || people.length > 6 ? 'lg:grid-cols-4' : '
       {(textOf(p.heading) || textOf(p.eyebrow)) && (
         <SectionHead eyebrow={textOf(p.eyebrow) || undefined} title={textOf(p.heading)} lead={textOf(p.intro) || undefined} tone={dark ? 'dark' : 'light'} />
       )}
-      <ul class:list={['grid gap-x-6 gap-y-10 sm:grid-cols-2', cols, (textOf(p.heading) || textOf(p.eyebrow)) && 'mt-12']}>
+      <ul class:list={['grid gap-y-10', many ? 'gap-x-5' : 'gap-x-6', cols.cls, (textOf(p.heading) || textOf(p.eyebrow)) && 'mt-12']}>
         {people.map((person) => (
           <li class="flex flex-col">
             {person.photo ? (
               <img
                 {...srcsetOf(person.photo, [320, 640])}
-                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+                sizes={cols.sizes}
                 alt=""
                 loading="lazy"
                 class:list={['aspect-[4/5] w-full rounded-card object-cover', dark ? 'bg-navy-800' : 'bg-mist']}

@@ -153,7 +153,7 @@ https://claude.ai/artifact/CQ92WZ2jERv9PMoxJUya5Y.
 - **Earlier components:** Statement, Comparison, How EdCo works (its own stages, or Site settings' model if it
   has none), Page cards,
   Link words, Logo wall, People (the client-facing team: photo, name, role,
-  optional line and LinkedIn; initials until there's a photo), Latest articles, Link cards, Cards, Steps (with
+  optional line and LinkedIn; initials until there’s a photo; 2–6 per row, or automatic), Latest articles, Link cards, Cards, Steps (with
   optional text, a button and a background), Options, Routes and Call to
   action. They predate the deck; EdCo asked to keep them all as ordinary
   components ([src/components/sections/](src/components/sections/)).

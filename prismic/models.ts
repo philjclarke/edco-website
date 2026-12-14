@@ -417,6 +417,7 @@ export const earlierComponents: SharedSliceModel[] = [
       about: text('About them (optional)', 'One or two sentences'),
       linkedin: link('LinkedIn profile (optional)'),
     }),
+    columns: select('People per row on a wide screen (Automatic: 3, or 4 for 4, 8 or more than 6 people)', ['Automatic', '2', '3', '4', '5', '6'] as const, 'Automatic'),
     background: BACKGROUND('white'),
   }),
 
