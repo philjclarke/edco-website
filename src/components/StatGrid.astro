@@ -6,6 +6,8 @@ interface Stat {
   label: string;
   /** Brief §76: nothing goes live until EdCo confirm it. */
   verified?: boolean;
+  /** Where the label links to, e.g. the page that explains what it refers to. */
+  href?: string;
 }
 interface Props {
   stats: Stat[];
@@ -22,7 +24,11 @@ const cols = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3' }[stats.length] ?
     stats.map((s) => (
       <div class:list={['flex flex-col p-6 md:p-8', dark ? 'bg-navy-800' : 'bg-paper']}>
         <dt class:list={['order-2 mt-2 text-sm', dark ? 'text-ondark-muted' : 'text-ink-muted']}>
-          {s.label}
+          {s.href ? (
+            <a href={s.href} class:list={['underline decoration-1 underline-offset-4 transition-colors', dark ? 'decoration-ondark-muted/50 hover:text-ondark' : 'decoration-ink-muted/50 hover:text-ink']}>{s.label}</a>
+          ) : (
+            s.label
+          )}
         </dt>
         <dd class="order-1 font-display text-3xl font-bold md:text-4xl">
           <span class="grad-text">{s.value}</span>

@@ -48,6 +48,7 @@ const TYPES: Record<string, { id: string; label: string }> = {
 
 let cards: (PagePreview & { kind?: string })[] = [];
 let pageSize = 0;
+let searchable = false;
 let filters: { id: string; label: string }[] = [];
 let links: { label: string; href: string; blurb?: string; icon?: string }[] = [];
 const show = SHOW[p.show] ?? SHOW['Insights and opinion'];
@@ -72,7 +73,8 @@ if (slice.variation === 'links') {
   const found = all.docs
     .filter((d) => show.types.includes(d.type) && d.id !== context?.id)
     .map((d) => ({ pg: { ...all.preview(d), kind: TYPES[d.type]?.id }, t: when(all.preview(d), d) }))
-    .sort((a, b) => b.t - a.t)
+    // Pinned articles first (newest pinned first), then the rest, newest first.
+    .sort((a, b) => Number(!!b.pg.article?.pinned) - Number(!!a.pg.article?.pinned) || b.t - a.t)
     .map((x) => x.pg);
   const count = Number(p.count) || 0;
   if (p.everything) {
@@ -82,6 +84,8 @@ if (slice.variation === 'links') {
     cards = count ? found.slice(0, count) : found;
   }
   const kinds = Object.values(TYPES).filter((t) => cards.some((c) => c.kind === t.id));
+  // The full archive gets a search box over the cards' titles, summaries and authors.
+  searchable = !!p.everything;
   if (p.filters && kinds.length > 1) filters = [{ id: 'all', label: 'All' }, ...kinds];
 } else {
   cards = (p.items ?? []).map((x: any) => all.linked(x.page)).filter(Boolean).map((d: any) => all.preview(d));
@@ -99,22 +103,25 @@ const empty = slice.variation === 'latest' && cards.length === 0;
   ) : (
     <Section tone={tone} size="lg" class="isolate overflow-hidden">
       {photo && <FadedPhoto image={photo} />}
+      {/* The button sits under the heading and intro, as part of them, rather
+          than out on the right where it read as floating on its own. */}
       {(textOf(p.heading) || button) && (
-        <div class="flex flex-wrap items-end justify-between gap-6">
+        <div class="flex flex-col items-start gap-7">
           {textOf(p.heading) && (
-            <SectionHead eyebrow={textOf(p.eyebrow) || undefined} title={textOf(p.heading)} lead={textOf(p.intro) || undefined} tone={dark ? 'dark' : 'light'} class="flex-1" />
+            <SectionHead eyebrow={textOf(p.eyebrow) || undefined} title={textOf(p.heading)} lead={textOf(p.intro) || undefined} tone={dark ? 'dark' : 'light'} />
           )}
           {button && textOf(p.button_label) && <Button href={button} variant={dark ? 'ghost-dark' : 'ghost'}>{textOf(p.button_label)}</Button>}
         </div>
       )}
       {
-        filters.length > 0 && (
+        (filters.length > 0 || searchable) && (
+          <div data-toolbar hidden class:list={['flex flex-wrap items-center justify-between gap-4', (textOf(p.heading) || button) ? 'mt-10' : '']}>
+          {filters.length > 0 && (
           <div
             data-filters
-            hidden
             role="group"
             aria-label="Show"
-            class:list={['flex flex-wrap gap-2', (textOf(p.heading) || button) ? 'mt-10' : '']}
+            class="flex flex-wrap gap-2"
           >
             {filters.map((f, i) => (
               <button
@@ -132,10 +139,25 @@ const empty = slice.variation === 'latest' && cards.length === 0;
               </button>
             ))}
           </div>
+          )}
+          {searchable && (
+            <div class="relative w-full sm:w-72">
+              <label for={`find-${slice.id ?? 'articles'}`} class="sr-only">Search these articles</label>
+              <svg aria-hidden="true" class:list={['pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2', dark ? 'text-ondark-muted' : 'text-ink-muted']} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input
+                id={`find-${slice.id ?? 'articles'}`}
+                type="search"
+                data-find
+                placeholder="Search these articles"
+                class:list={['w-full rounded-full border py-2 pl-10 pr-4 text-sm', dark ? 'border-navy-600 bg-navy-900 text-ondark placeholder:text-ondark-muted' : 'border-line bg-paper placeholder:text-ink-muted']}
+              />
+            </div>
+          )}
+          </div>
         )
       }
       <ul
-        data-listing={pageSize || filters.length ? '' : undefined}
+        data-listing={pageSize || filters.length || searchable ? '' : undefined}
         data-page-size={pageSize || undefined}
         class:list={[
           'grid gap-5 md:grid-cols-2 lg:grid-cols-3',
@@ -143,11 +165,12 @@ const empty = slice.variation === 'latest' && cards.length === 0;
         ]}
       >
         {cards.map((c, i) => (
-          <li data-kind={c.kind} hidden={pageSize > 0 && i >= pageSize}>
+          <li data-kind={c.kind} data-text={searchable ? [c.title, c.text, c.article?.author].filter(Boolean).join(' ').toLowerCase() : undefined} hidden={pageSize > 0 && i >= pageSize}>
             <PreviewCard page={c} tone={dark ? 'dark' : 'light'} level={textOf(p.heading) ? 3 : 2} />
           </li>
         ))}
       </ul>
+      {searchable && <p data-none hidden class:list={['mt-8', dark ? 'text-ondark-muted' : 'text-ink-muted']}>No articles match that search.</p>}
       {
         pageSize > 0 && cards.length > pageSize && (
           <div class="mt-10 flex justify-center">
@@ -174,16 +197,22 @@ const empty = slice.variation === 'latest' && cards.length === 0;
   // (e.g. #opinion) so a filtered view can be shared.
   for (const list of document.querySelectorAll<HTMLElement>('[data-listing]')) {
     const section = list.parentElement!;
-    const bar = section.querySelector<HTMLElement>('[data-filters]');
+    const bar = section.querySelector<HTMLElement>('[data-toolbar]');
+    const find = section.querySelector<HTMLInputElement>('[data-find]');
+    const none = section.querySelector<HTMLElement>('[data-none]');
     const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? [])];
     const more = section.querySelector<HTMLButtonElement>('[data-more]');
     const items = [...list.querySelectorAll<HTMLElement>(':scope > li')];
     const size = Number(list.dataset.pageSize) || Infinity;
     let filter = 'all';
+    let words: string[] = [];
     let shown = size;
 
     const render = () => {
-      const matching = items.filter((li) => filter === 'all' || li.dataset.kind === filter);
+      const matching = items.filter(
+        (li) => (filter === 'all' || li.dataset.kind === filter) && words.every((w) => li.dataset.text?.includes(w)),
+      );
+      if (none) none.hidden = matching.length > 0;
       for (const li of items) li.hidden = true;
       matching.slice(0, shown).forEach((li) => (li.hidden = false));
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
@@ -201,8 +230,13 @@ const empty = slice.variation === 'latest' && cards.length === 0;
         render();
       });
     }
+    find?.addEventListener('input', () => {
+      words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      shown = size;
+      render();
+    });
     more?.addEventListener('click', () => {
-      const first = items.filter((li) => li.hidden && (filter === 'all' || li.dataset.kind === filter))[0];
+      const first = items.filter((li) => li.hidden && (filter === 'all' || li.dataset.kind === filter) && words.every((w) => li.dataset.text?.includes(w)))[0];
       shown += size;
       render();
       first?.querySelector('a')?.focus();

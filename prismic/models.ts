@@ -325,6 +325,7 @@ export const components: SharedSliceModel[] = [
       value: text('Figure', 'e.g. 35 years'),
       label: text('Label', 'e.g. working in education'),
       verified: boolean('Confirmed', true, 'Yes', 'No: show a VERIFY tag'),
+      link: link('Link (optional)', 'Makes the label a link, e.g. to the page that explains it'),
     }),
     background: BACKGROUND('navy'),
   }),
@@ -403,6 +404,20 @@ export const earlierComponents: SharedSliceModel[] = [
     button_link: link('Button link'),
     words: group('Words', { label: text('Word'), link: link('Links to') }),
     background: BACKGROUND('grey'),
+  }),
+
+  slice('people', 'People', 'The people clients work with: a photo, name and role each, with an optional line about them and a LinkedIn link. Someone without a photo yet shows their initials.', {
+    eyebrow: text('Small label'),
+    heading: text('Heading', 'e.g. The people you’ll work with'),
+    intro: text('Intro'),
+    people: group('People', {
+      photo: image('Photo (portrait, at least 640px wide; shown 4:5, cropped from the centre)'),
+      name: text('Name'),
+      role: text('Role', 'e.g. Head of Research'),
+      about: text('About them (optional)', 'One or two sentences'),
+      linkedin: link('LinkedIn profile (optional)'),
+    }),
+    background: BACKGROUND('white'),
   }),
 
   slice('logo_wall', 'Logo wall', 'Client logos under a centred heading. Add the logos for this wall, or leave them empty to show every client logo in Site settings.', {
@@ -596,6 +611,7 @@ function pageType(t: (typeof PAGE_TYPES)[number]): CustomTypeModel {
               date: date('Date'),
               author: text('Author', 'Opinion is attributed; insights have no named author'),
               status: select('Status', ['sample', 'live'] as const, 'live'),
+              pinned: boolean('Pin to the top of article listings (for the ones to push, e.g. on a new reform)', false, 'Pinned', 'Not pinned'),
             }
           : {}),
       },

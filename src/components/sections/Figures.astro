@@ -2,7 +2,7 @@
 /* Figures: a heading and text, with a row of figures: the component's own, or else the proof figures from Site settings. */
 import Section from '../Section.astro';
 import StatGrid from '../StatGrid.astro';
-import { richHTML, textOf } from '@/lib/prismic';
+import { hrefOf, richHTML, textOf } from '@/lib/prismic';
 import { withPlaceholders } from '@/lib/placeholders';
 import { siteSettings } from '@/lib/content';
 import { toneOf } from './tone';
@@ -12,7 +12,7 @@ const tone = toneOf(p.background);
 const dark = tone === 'dark';
 const own = ((p.figures ?? []) as any[])
   .filter((f) => textOf(f.value))
-  .map((f) => ({ value: textOf(f.value), label: textOf(f.label), verified: f.verified !== false }));
+  .map((f) => ({ value: textOf(f.value), label: textOf(f.label), verified: f.verified !== false, href: hrefOf(f.link) ?? undefined }));
 const stats = own.length ? own : (await siteSettings(Astro.locals)).proofStats;
 ---
 

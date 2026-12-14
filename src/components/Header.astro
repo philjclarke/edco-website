@@ -188,7 +188,8 @@ const primaryNav = (await menu(Astro.locals)).main;
         {
           utilityNav.map((l) => (
             <li class="py-3">
-              <a href={l.href} class="block text-sm font-medium">
+              {/* Styled as the sections above, not as small print (staff feedback). */}
+              <a href={l.href} class="block font-display text-base font-semibold">
                 {l.label}
               </a>
             </li>

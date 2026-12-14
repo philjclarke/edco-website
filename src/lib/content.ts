@@ -32,7 +32,7 @@ export async function siteSettings(locals?: App.Locals) {
   const s = (await siteCopy(locals)).settings;
   return {
     edcoModel: s.edcoModel as { name: string; summary: string; methods: string[]; icon?: string }[],
-    proofStats: s.proofStats as { value: string; label: string; verified?: boolean }[],
+    proofStats: s.proofStats as { value: string; label: string; verified?: boolean; href?: string }[],
     clientLogos: s.clientLogos as ClientLogo[],
     testimonialThemes: s.testimonialThemes as string[],
     caseStudyThemes: s.caseStudyThemes as string[],

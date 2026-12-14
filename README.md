@@ -102,7 +102,8 @@ https://claude.ai/artifact/CQ92WZ2jERv9PMoxJUya5Y.
     link out to another site in a new tab; Columns 2, 3 or 4; Border and rounded corners shown or hidden; each image shows whole, at its own shape), **Features listing** (Layout: Standard, or Heading beside
     list), **Figures** (a heading and text over
     a row of figures; its own figures, or Site settings' proof figures if it
-    has none; kept from before the deck at EdCo's request).
+    has none; each figure's label can link to a page, e.g. "Navigate" to Bespoke
+    technology; kept from before the deck at EdCo's request).
 
   Their renderers are in [src/components/slices/](src/components/slices/);
   [Slices.astro](src/components/Slices.astro) dispatches them. Explainer
@@ -148,7 +149,8 @@ https://claude.ai/artifact/CQ92WZ2jERv9PMoxJUya5Y.
   copy keeps its contrast.
 - **Earlier components:** Statement, Comparison, How EdCo works (its own stages, or Site settings' model if it
   has none), Page cards,
-  Link words, Logo wall, Latest articles, Link cards, Cards, Steps (with
+  Link words, Logo wall, People (the client-facing team: photo, name, role,
+  optional line and LinkedIn; initials until there's a photo), Latest articles, Link cards, Cards, Steps (with
   optional text, a button and a background), Options, Routes and Call to
   action. They predate the deck; EdCo asked to keep them all as ordinary
   components ([src/components/sections/](src/components/sections/)).
@@ -245,6 +247,40 @@ Variables, Production), never committed:
 Until the SMTP ones are set, the contact form (and a sign-up Dotdigital can't take) says it couldn't send and give the phone
 number. Redeploy after changing them. Failures show in the Vercel function logs,
 prefixed `[form]`.
+
+## Site search
+
+[src/pages/search.astro](src/pages/search.astro), using Pagefind (built at the
+end of `npm run build`).
+
+- **Only page content is indexed:** `<main>` carries `data-pagefind-body`
+  ([Layout.astro](src/layouts/Layout.astro)), so the header, menu, footer and
+  breadcrumbs stay out of results. Prototype, preview, search and 404 pages
+  leave it off and aren't searchable.
+- **Results** are titled with the page's name (Preview title), and filtered
+  by **Type** (Products & networks, Capabilities, Insights & opinion, What
+  you're trying to achieve, About EdCo; `searchTypeOf` in
+  [PageView.astro](src/components/PageView.astro)).
+- **Suggested searches** under the empty box come from Prismic (Search →
+  Suggested searches), with six defaults until some are set.
+
+The Insights & opinion archive (a Content listing with *Show every article*
+on) has its own search box over the cards, and pinned articles (Preview tab →
+*Pin to the top of article listings*) come first in every article listing.
+
+## Grids
+
+A Grid ([Grid.astro](src/components/Grid.astro)) never shows empty cells: it
+uses a column count that divides the items evenly where one does (four steps
+four across, ten in two columns), and otherwise widens the last item to finish
+the row.
+
+## Hidden pages
+
+- **Case studies** (`/case-studies/`) is hidden until there are case studies:
+  the page file is `src/pages/case-studies/_index.astro` (the underscore keeps
+  Astro from building it). Rename it to `index.astro` to bring it back. Its
+  Prismic copy can stay unpublished; the build carries on without it.
 
 ## Search engines
 

@@ -1,0 +1,81 @@
+---
+/*
+  People: the client-facing team, a photo, name and role each, with an
+  optional line about them and their LinkedIn. Staff feedback (Dec 2026):
+  bring back a people section, for the people clients deal with rather than
+  every member of staff. Someone without a photo yet shows their initials.
+*/
+import Section from '../Section.astro';
+import SectionHead from '../SectionHead.astro';
+import { hrefOf, imageOf, srcsetOf, textOf } from '@/lib/prismic';
+import { toneOf } from './tone';
+
+const { p } = Astro.props as { p: Record<string, any> };
+const tone = toneOf(p.background);
+const dark = tone === 'dark';
+const people = ((p.people ?? []) as any[])
+  .filter((x) => textOf(x.name))
+  .map((x) => ({
+    name: textOf(x.name),
+    role: textOf(x.role),
+    about: textOf(x.about),
+    photo: imageOf(x.photo),
+    linkedin: hrefOf(x.linkedin),
+    initials: textOf(x.name)
+      .split(/\s+/)
+      .map((w) => w[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join('')
+      .toUpperCase(),
+  }));
+const cols = people.length % 4 === 0 || people.length > 6 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+---
+
+{
+  people.length > 0 && (
+    <Section tone={tone} size="lg">
+      {(textOf(p.heading) || textOf(p.eyebrow)) && (
+        <SectionHead eyebrow={textOf(p.eyebrow) || undefined} title={textOf(p.heading)} lead={textOf(p.intro) || undefined} tone={dark ? 'dark' : 'light'} />
+      )}
+      <ul class:list={['grid gap-x-6 gap-y-10 sm:grid-cols-2', cols, (textOf(p.heading) || textOf(p.eyebrow)) && 'mt-12']}>
+        {people.map((person) => (
+          <li class="flex flex-col">
+            {person.photo ? (
+              <img
+                {...srcsetOf(person.photo, [320, 640])}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 90vw"
+                alt=""
+                loading="lazy"
+                class:list={['aspect-[4/5] w-full rounded-card object-cover', dark ? 'bg-navy-800' : 'bg-mist']}
+                width={person.photo.dimensions.width}
+                height={person.photo.dimensions.height}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                class:list={['flex aspect-[4/5] w-full items-center justify-center rounded-card font-display text-4xl font-bold', dark ? 'bg-navy-800' : 'bg-mist']}
+              >
+                <span class="grad-text">{person.initials}</span>
+              </div>
+            )}
+            <h3 class="mt-5 text-subtitle">{person.name}</h3>
+            {person.role && <p class:list={['mt-1 text-sm font-medium', dark ? 'text-orange' : 'text-pink']}>{person.role}</p>}
+            {person.about && <p class:list={['mt-3 text-sm', dark ? 'text-ondark-muted' : 'text-ink-muted']}>{person.about}</p>}
+            {person.linkedin && (
+              <a
+                href={person.linkedin}
+                class:list={['mt-4 inline-flex items-center gap-2 self-start text-sm font-medium transition-colors', dark ? 'text-ondark hover:text-orange' : 'text-ink hover:text-orange']}
+              >
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+                </svg>
+                LinkedIn<span class="sr-only">: {person.name}</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

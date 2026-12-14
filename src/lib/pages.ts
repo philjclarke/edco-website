@@ -31,7 +31,7 @@ export interface PagePreview {
   linkLabel?: string;
   tags: string[];
   /** Insights and opinion only. */
-  article?: { date?: Date; author?: string; status: 'sample' | 'live'; label: string };
+  article?: { date?: Date; author?: string; status: 'sample' | 'live'; label: string; pinned?: boolean };
 }
 
 export function previewOf(doc: PrismicDocument): PagePreview {
@@ -58,6 +58,7 @@ export function previewOf(doc: PrismicDocument): PagePreview {
           author: textOf(d.author) || undefined,
           status: d.status === 'sample' ? 'sample' : 'live',
           label: pageTypeOf(doc.type)!.label,
+          pinned: d.pinned === true,
         }
       : undefined,
   };
