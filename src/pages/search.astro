@@ -46,7 +46,7 @@ const shown = suggestions.length ? suggestions : ['Education IQ', 'SPIRIT', 'Mar
 <script is:inline>
   window.addEventListener('DOMContentLoaded', () => {
     if (typeof PagefindUI === 'undefined') return;
-    const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+    const ui = new PagefindUI({ element: '#search', pageSize: 10, showSubResults: true, showImages: false, resetStyles: false }); // 10 results before Load more (Pagefind's default is 5)
     const suggestions = document.getElementById('search-suggestions');
     // Pagefind's box has no id; give it one so the label above names it, and
     // show the suggestions only while it's empty.
