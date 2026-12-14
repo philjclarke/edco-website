@@ -93,6 +93,30 @@ const shown = suggestions.length ? suggestions : ['Education IQ', 'SPIRIT', 'Mar
   #search .pagefind-ui__result:hover {
     border-color: var(--color-orange);
   }
+  /* The whole card is the link: the title's link stretches over it. Links to
+     sections within a page (sub-results) sit above it and keep their own
+     targets. */
+  #search .pagefind-ui__result {
+    position: relative;
+  }
+  #search .pagefind-ui__result-inner > .pagefind-ui__result-title .pagefind-ui__result-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  #search .pagefind-ui__result-nested {
+    position: relative;
+    z-index: 1;
+  }
+  #search .pagefind-ui__result:hover .pagefind-ui__result-inner > .pagefind-ui__result-title .pagefind-ui__result-link {
+    color: var(--color-orange);
+  }
+  #search .pagefind-ui__result:has(.pagefind-ui__result-inner > .pagefind-ui__result-title .pagefind-ui__result-link:focus-visible) {
+    border-color: var(--color-orange);
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
   #search .pagefind-ui__result-inner {
     margin-top: 0;
   }
