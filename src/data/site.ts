@@ -58,11 +58,6 @@ export type NavGroup = { label: string; href: string; children?: NavLink[] };
   prismic/pageTypes.ts; what goes under each section is ticked in Prismic.
 */
 
-export const utilityNav: NavLink[] = [
-  { label: 'For educators', href: '/for-educators/' },
-  { label: 'Search', href: '/search/' },
-];
-
 /*
   The footer lists the pages under these main menu sections, in this order,
   each followed by its extra links here.

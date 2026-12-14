@@ -190,7 +190,9 @@ Not oversights. Each has a route reserved or a placeholder holding its place.
 Every annotation is now actioned. "Remove, hearing will pick this up" meant
 Research & insight, out of the nav dropdown; "remove — we need the space" meant
 For Educators, moved to the utility bar to make room for Capabilities. Both
-pages stay and stay reachable.
+pages stay and stay reachable. (Staff feedback, Dec 2026: the utility bar has
+since gone. For Educators and the phone number are in the footer, and Search
+is a magnifying glass in the main bar.)
 
 Two structural questions remain, neither of them blocking.
 

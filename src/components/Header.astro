@@ -1,6 +1,6 @@
 ---
 import { pagePath } from '@/lib/content';
-import { utilityNav, site, contact } from '@/data/site';
+import { site } from '@/data/site';
 import { menu } from '@/lib/menu';
 import Button from './Button.astro';
 
@@ -15,9 +15,14 @@ const primaryNav = (await menu(Astro.locals)).main;
 
 <!--
   On desktop the header stays on screen. Once the page scrolls, it pins to the
-  top in a compact form: utility bar tucked away, logo smaller. The wrapper
-  keeps the full header's height, so the page doesn't jump when it compacts.
-  Mobile is unchanged — the menu button is always at the top anyway.
+  top in a compact form, with a smaller logo. The wrapper keeps the full
+  header's height, so the page doesn't jump when it compacts. Mobile is
+  unchanged — the menu button is always at the top anyway.
+
+  There's no utility bar above it any more (staff feedback, Dec 2026): the
+  phone number and For educators are in the footer, and Search is a
+  magnifying glass in the main bar, so it stays reachable when the header
+  compacts.
 -->
 <div
   id="site-header"
@@ -29,35 +34,6 @@ const primaryNav = (await menu(Astro.locals)).main;
     dark ? 'bg-navy-900 text-ondark nav:data-stuck:shadow-black/30' : 'bg-paper text-ink border-b border-line nav:data-stuck:shadow-navy-900/10',
   ]}
 >
-  <!-- Utility bar -->
-  <div
-    class:list={[
-      'hidden nav:block nav:group-data-stuck/header:hidden',
-      dark ? 'border-b border-navy-700' : 'border-b border-line',
-    ]}
-  >
-    <div class="mx-auto flex max-w-7xl items-center justify-end gap-6 px-6 py-2 text-xs 2xl:max-w-[96rem]">
-      {
-        utilityNav.map((l) => (
-          <a
-            href={l.href}
-            class:list={[
-              'transition-colors hover:text-orange',
-              dark ? 'text-ondark-muted' : 'text-ink-muted',
-            ]}
-          >
-            {l.label}
-          </a>
-        ))
-      }
-      <a
-        href={contact.phoneHref}
-        class:list={['transition-colors hover:text-orange', dark ? 'text-ondark-muted' : 'text-ink-muted']}
-        >{contact.phone}</a
-      >
-    </div>
-  </div>
-
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 xl:gap-8 2xl:max-w-[96rem] nav:group-data-stuck/header:py-2">
     <a href="/" class="shrink-0" aria-label="The Education Company — home">
       {/*
@@ -131,13 +107,38 @@ const primaryNav = (await menu(Astro.locals)).main;
           );
         })
       }
+      {/* Search: an icon with a tooltip, as there isn't room for a word. */}
+      <a
+        href="/search/"
+        aria-label="Search"
+        class:list={[
+          'group/search relative ml-1 flex h-9 w-9 items-center justify-center rounded-full transition-colors xl:ml-2',
+          dark ? 'hover:bg-navy-800 focus-visible:bg-navy-800' : 'hover:bg-mist focus-visible:bg-mist',
+          path.startsWith('/search') && 'text-orange',
+        ]}
+      >
+        <svg aria-hidden="true" class="h-[1.125rem] w-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-navy-700 px-2.5 py-1 text-xs font-medium text-ondark opacity-0 shadow-lg transition-opacity group-hover/search:opacity-100 group-focus-visible/search:opacity-100"
+          >Search</span
+        >
+      </a>
     </nav>
 
     <div class="hidden shrink-0 2xl:block">
       <Button href={site.primaryCta.href} size="sm">Tell us what you’re trying to achieve</Button>
     </div>
 
-    <!-- Mobile toggle -->
+    <!-- Mobile: search and the menu toggle -->
+    <div class="flex items-center gap-2 nav:hidden">
+    <a
+      href="/search/"
+      aria-label="Search"
+      class:list={['rounded-lg border p-2.5', dark ? 'border-navy-700' : 'border-line']}
+    >
+      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    </a>
     <button
       type="button"
       id="nav-toggle"
@@ -153,6 +154,7 @@ const primaryNav = (await menu(Astro.locals)).main;
         <path d="M4 7h16M4 12h16M4 17h16" />
       </svg>
     </button>
+    </div>
   </div>
 
   <!-- Mobile nav -->
@@ -185,16 +187,6 @@ const primaryNav = (await menu(Astro.locals)).main;
             </li>
           ))
         }
-        {
-          utilityNav.map((l) => (
-            <li class="py-3">
-              {/* Styled as the sections above, not as small print (staff feedback). */}
-              <a href={l.href} class="block font-display text-base font-semibold">
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
       </ul>
       <div class="mt-6">
         <Button href={site.primaryCta.href} full>Tell us what you’re trying to achieve</Button>
@@ -205,10 +197,9 @@ const primaryNav = (await menu(Astro.locals)).main;
 </div>
 
 <script>
-  // Desktop: pin a compact header once the utility bar has scrolled away.
+  // Desktop: pin a compact header once the page has scrolled a little.
   const wrap = document.getElementById('site-header');
   const bar = wrap?.querySelector('header');
-  const utility = bar?.firstElementChild as HTMLElement | null;
   const desktop = matchMedia('(min-width: 70rem)');
   if (wrap && bar) {
     // The full header is one height at every desktop width, so measure it
@@ -218,8 +209,7 @@ const primaryNav = (await menu(Astro.locals)).main;
       update();
     };
     const update = () => {
-      // Once the utility bar has scrolled out of view.
-      const stuck = desktop.matches && scrollY > (utility?.offsetHeight ?? 0);
+      const stuck = desktop.matches && scrollY > 32;
       bar.toggleAttribute('data-stuck', stuck);
     };
     measure();
