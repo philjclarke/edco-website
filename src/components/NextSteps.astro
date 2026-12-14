@@ -8,6 +8,7 @@
 */
 import { Icon } from 'astro-icon/components';
 import type { NavLink } from '@/data/site';
+import { linkAttrs } from '@/lib/prismic';
 import { outcomes } from '@/data/outcomes';
 import { products } from '@/data/products';
 import { capabilities } from '@/data/capabilities';
@@ -38,6 +39,7 @@ const iconByHref = new Map<string, string | undefined>([
         <li>
           <a
             href={l.href}
+            {...linkAttrs(l.href)}
             class:list={[
               'group relative isolate flex h-full flex-col overflow-hidden rounded-card border p-6 transition duration-200 hover:-translate-y-1',
               dark

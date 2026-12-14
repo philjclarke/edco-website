@@ -7,7 +7,7 @@
 */
 import Section from '../Section.astro';
 import SectionHead from '../SectionHead.astro';
-import { hrefOf, imageOf, srcsetOf, textOf } from '@/lib/prismic';
+import { hrefOf, imageOf, linkAttrs, srcsetOf, textOf } from '@/lib/prismic';
 import { toneOf } from './tone';
 
 const { p } = Astro.props as { p: Record<string, any> };
@@ -77,6 +77,7 @@ const many = cols === COLS['5'] || cols === COLS['6'];
             {person.linkedin && (
               <a
                 href={person.linkedin}
+                {...linkAttrs(person.linkedin)}
                 class:list={['mt-4 inline-flex items-center gap-2 self-start text-sm font-medium transition-colors', dark ? 'text-ondark hover:text-orange' : 'text-ink hover:text-orange']}
               >
                 <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">

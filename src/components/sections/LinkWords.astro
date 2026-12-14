@@ -2,7 +2,7 @@
 /* Link words: a heading and button beside a cloud of linked words (homepage "one EdCo"). */
 import Section from '../Section.astro';
 import Button from '../Button.astro';
-import { hrefOf, textOf } from '@/lib/prismic';
+import { hrefOf, linkAttrs, textOf } from '@/lib/prismic';
 import { toneOf } from './tone';
 
 const { p } = Astro.props as { p: Record<string, any> };
@@ -34,6 +34,7 @@ const words = (p.words ?? []).map((w: any) => ({ label: textOf(w.label), href: h
             <li>
               <a
                 href={w.href}
+                {...linkAttrs(w.href)}
                 class:list={[
                   'group inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 font-display text-base font-semibold transition hover:border-pink hover:bg-pink/5',
                   dark ? 'border-navy-700 bg-navy-800' : 'border-line bg-paper',

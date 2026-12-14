@@ -1,7 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Logo from './Logo.astro';
-import type { RemoteImage } from '@/lib/prismic';
+import { linkAttrs, type RemoteImage } from '@/lib/prismic';
 
 interface Props {
   href?: string;
@@ -29,6 +29,7 @@ const linked = Boolean(href);
 
 <Tag
   href={href}
+  {...linkAttrs(href)}
   class:list={[
     'group relative isolate flex h-full flex-col overflow-hidden rounded-card border p-6 transition duration-200 md:p-7',
     dark ? 'border-navy-700 bg-navy-800' : 'border-line bg-paper',

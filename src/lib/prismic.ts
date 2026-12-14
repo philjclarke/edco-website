@@ -69,6 +69,14 @@ export const richHTML = (field: prismic.RichTextField | null | undefined) =>
     'href="'
   );
 
+/**
+ * Attributes for a link: links to other websites open in a new tab, as
+ * Buttons do, so editors' "open in new tab" tick isn't needed (and isn't
+ * missed). Our own pages arrive as relative addresses from hrefOf.
+ */
+export const linkAttrs = (href: string | null | undefined) =>
+  href && /^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
 export const textOf = (s: string | null | undefined) => (s ?? '').trim();
 export const paragraphsOf = (rt: prismic.RichTextField | null | undefined) =>
   (rt ?? []).filter((n) => n.type === 'paragraph').map((n) => ('text' in n ? n.text : '')).filter(Boolean);
