@@ -1,7 +1,8 @@
 ---
 /*
   Content listing, in three variations:
-    Chosen — a card for each picked page.
+    Chosen — a card for each picked page. Two or four go two to a row as
+             bigger cards with the page's photo across the top.
     Latest — the newest insights, opinion or case studies, filled in
              automatically. "How many" is the most that show; there are
              never empty slots. With "Show every article" on, it's how
@@ -91,6 +92,10 @@ if (slice.variation === 'links') {
   cards = (p.items ?? []).map((x: any) => all.linked(x.page)).filter(Boolean).map((d: any) => all.preview(d));
 }
 const button = hrefOf(p.button_link);
+// Chosen pages in pairs: half-width cards with a photo, so two read as a
+// matched pair rather than two cards and a gap (Insights & opinion).
+const pairs = slice.variation === 'default' && (cards.length === 2 || cards.length === 4);
+const headed = !!(textOf(p.heading) || button);
 // A Latest listing with nothing to show yet leaves no trace on the page.
 const empty = slice.variation === 'latest' && cards.length === 0;
 ---
@@ -101,7 +106,7 @@ const empty = slice.variation === 'latest' && cards.length === 0;
       <NextSteps title={textOf(p.heading) || 'Where might you go next?'} links={links} icons={p.icons !== false} tone={dark ? 'dark' : 'light'} />
     </Section>
   ) : (
-    <Section tone={tone} size="lg" class="isolate overflow-hidden">
+    <Section tone={tone} size={slice.variation === 'default' && !headed ? 'md' : 'lg'} class="isolate overflow-hidden">
       {photo && <FadedPhoto image={photo} />}
       {/* The button sits under the heading and intro, as part of them, rather
           than out on the right where it read as floating on its own. */}
@@ -160,13 +165,13 @@ const empty = slice.variation === 'latest' && cards.length === 0;
         data-listing={pageSize || filters.length || searchable ? '' : undefined}
         data-page-size={pageSize || undefined}
         class:list={[
-          'grid gap-5 md:grid-cols-2 lg:grid-cols-3',
+          pairs ? 'grid gap-6 md:grid-cols-2' : 'grid gap-5 md:grid-cols-2 lg:grid-cols-3',
           filters.length ? 'mt-8' : (textOf(p.heading) || button) && 'mt-12',
         ]}
       >
         {cards.map((c, i) => (
           <li data-kind={c.kind} data-text={searchable ? [c.title, c.text, c.article?.author].filter(Boolean).join(' ').toLowerCase() : undefined} hidden={pageSize > 0 && i >= pageSize}>
-            <PreviewCard page={c} tone={dark ? 'dark' : 'light'} level={textOf(p.heading) ? 3 : 2} />
+            <PreviewCard page={c} tone={dark ? 'dark' : 'light'} level={textOf(p.heading) ? 3 : 2} feature={pairs} />
           </li>
         ))}
       </ul>

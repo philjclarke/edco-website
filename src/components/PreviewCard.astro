@@ -3,10 +3,12 @@
   A card for any page, filled from its Preview tab: content listings use it.
   Insights and opinion show their date and author; other pages show their
   positioning statement and a link label. A preview image fades in on the
-  right (component deck, slide 8).
+  right (component deck, slide 8). A feature card (two to a row) shows its
+  page's photo across the top instead.
 */
 import type { PagePreview } from '@/lib/pages';
 import FadedPhoto from './FadedPhoto.astro';
+import { srcsetOf } from '@/lib/prismic';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -14,8 +16,11 @@ interface Props {
   tone?: 'dark' | 'light';
   /** 2 when the listing has no heading of its own, so no level is skipped. */
   level?: 2 | 3;
+  /** Two to a row: the page's photo (Preview image, else its banner photo) across the top. */
+  feature?: boolean;
 }
-const { page, tone = 'light', level = 3 } = Astro.props;
+const { page, tone = 'light', level = 3, feature = false } = Astro.props;
+const top = feature ? page.photo : undefined;
 const Heading = level === 2 ? 'h2' : 'h3';
 const dark = tone === 'dark';
 const a = page.article;
@@ -24,13 +29,28 @@ const a = page.article;
 <a
   href={page.href}
   class:list={[
-    'group relative isolate flex h-full flex-col overflow-hidden rounded-card border p-6 transition md:p-7',
+    'group relative isolate flex h-full flex-col overflow-hidden rounded-card border transition',
+    top ? '' : 'p-6 md:p-7',
     dark
       ? 'border-navy-700 bg-navy-800 hover:border-orange/60'
       : 'border-line bg-paper hover:border-ink/25 hover:shadow-lg hover:shadow-navy-900/5',
   ]}
 >
-  {page.image && <FadedPhoto image={page.image} placement="card" />}
+  {
+    top && (
+      <img
+        {...srcsetOf(top, [640, 960, 1280])}
+        sizes="(min-width: 768px) 45vw, 90vw"
+        alt=""
+        loading="lazy"
+        class:list={['aspect-[5/2] w-full object-cover transition duration-500 group-hover:scale-[1.02]', dark ? 'bg-navy-800' : 'bg-mist']}
+        width={top.dimensions.width}
+        height={top.dimensions.height}
+      />
+    )
+  }
+  {!top && page.image && <FadedPhoto image={page.image} placement="card" />}
+  <div class:list={['flex flex-1 flex-col', top && 'p-6 md:p-8']}>
   {page.logo && <Logo pair={page.logo} onDark={dark} name={page.title} class="mb-5 h-12 w-auto max-w-[13rem] object-left" />}
   {a && <p class:list={['eyebrow mb-3', dark ? 'text-ondark-muted' : 'text-ink-muted']}>{a.label}</p>}
   <Heading class="text-subtitle">{page.title}</Heading>
@@ -46,4 +66,5 @@ const a = page.article;
       <span class="mt-auto pt-5 text-sm font-medium grad-text">{page.linkLabel ?? 'Find out more'} →</span>
     )
   }
+  </div>
 </a>
