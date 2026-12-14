@@ -29,7 +29,9 @@ const variants = {
   gradient:
     'text-white bg-[linear-gradient(96deg,var(--color-orange),var(--color-pink))] hover:brightness-110 shadow-lg shadow-pink/20',
   solid: 'bg-navy-900 text-ondark hover:bg-navy-800',
-  ghost: 'border border-line text-ink hover:border-ink hover:bg-mist',
+  // Secondary actions ("See what we're hearing"): a navy outline that fills on
+  // hover. Was a pale grey line, which got lost on the grey sections.
+  ghost: 'border-[1.5px] border-navy-900 text-ink hover:bg-navy-900 hover:text-ondark',
   'ghost-dark': 'border border-navy-600 text-ondark hover:border-orange hover:text-orange',
 };
 ---
