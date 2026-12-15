@@ -186,9 +186,7 @@ const empty = slice.variation === 'latest' && cards.length === 0;
                 'inline-flex items-center justify-center rounded-full border px-5 py-3 font-display text-sm font-semibold transition',
                 dark ? 'border-navy-600 text-ondark hover:border-orange hover:text-orange' : 'border-line text-ink hover:border-ink hover:bg-mist',
               ]}
-            >
-              Show more
-            </button>
+            >Show more</button>
           </div>
         )
       }
@@ -197,55 +195,5 @@ const empty = slice.variation === 'latest' && cards.length === 0;
 }
 
 <script>
-  // Filter buttons and Show more. Without JavaScript the first page of cards
-  // shows and the buttons stay hidden. The chosen filter goes in the address
-  // (e.g. #opinion) so a filtered view can be shared.
-  for (const list of document.querySelectorAll<HTMLElement>('[data-listing]')) {
-    const section = list.parentElement!;
-    const bar = section.querySelector<HTMLElement>('[data-toolbar]');
-    const find = section.querySelector<HTMLInputElement>('[data-find]');
-    const none = section.querySelector<HTMLElement>('[data-none]');
-    const buttons = [...(bar?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? [])];
-    const more = section.querySelector<HTMLButtonElement>('[data-more]');
-    const items = [...list.querySelectorAll<HTMLElement>(':scope > li')];
-    const size = Number(list.dataset.pageSize) || Infinity;
-    let filter = 'all';
-    let words: string[] = [];
-    let shown = size;
-
-    const render = () => {
-      const matching = items.filter(
-        (li) => (filter === 'all' || li.dataset.kind === filter) && words.every((w) => li.dataset.text?.includes(w)),
-      );
-      if (none) none.hidden = matching.length > 0;
-      for (const li of items) li.hidden = true;
-      matching.slice(0, shown).forEach((li) => (li.hidden = false));
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
-      if (more) more.parentElement!.hidden = matching.length <= shown;
-    };
-
-    const fromHash = location.hash.slice(1);
-    if (buttons.some((b) => b.dataset.filter === fromHash)) filter = fromHash;
-    if (bar) bar.hidden = false;
-    for (const b of buttons) {
-      b.addEventListener('click', () => {
-        filter = b.dataset.filter!;
-        shown = size;
-        history.replaceState(null, '', filter === 'all' ? location.pathname + location.search : `#${filter}`);
-        render();
-      });
-    }
-    find?.addEventListener('input', () => {
-      words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
-      shown = size;
-      render();
-    });
-    more?.addEventListener('click', () => {
-      const first = items.filter((li) => li.hidden && (filter === 'all' || li.dataset.kind === filter) && words.every((w) => li.dataset.text?.includes(w)))[0];
-      shown += size;
-      render();
-      first?.querySelector('a')?.focus();
-    });
-    render();
-  }
+  import '@/scripts/listing';
 </script>

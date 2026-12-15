@@ -144,6 +144,19 @@ https://claude.ai/artifact/CQ92WZ2jERv9PMoxJUya5Y.
 - **Content listing (Chosen):** two or four picked pages go two to a row as
   bigger cards with a photo across the top: the page's Preview image, or else
   its banner photo (Insights & opinion, 14 December 2026).
+- **Testimonials** ([Testimonials.astro](src/components/slices/Testimonials.astro)):
+  each testimonial is its own Prismic entry (type `testimonial`: text, name, job
+  title, company, categories), written once and reused. Categories are entries
+  too (`testimonial_category`: name, order), so EdCo can add one without a
+  developer. Neither is a page; [testimonials.ts](src/lib/testimonials.ts) reads
+  them. The component has two variations. *Chosen* shows the ones picked: one
+  is large and centred, more are cards. *All* shows every one, or one
+  category, newest first, 12 at a time, with a filter button for each category
+  in use (two or more) and the filter in the address (#publishers). The site
+  adds the quote marks. With none to show, the component isn't rendered. The
+  Quote component is separate: its words are typed on the page itself.
+- **Filters and Show more** for Content listing and Testimonials share
+  [listing.ts](src/scripts/listing.ts).
 - **Screenshots enlarge:** a real screenshot (Screenshots, and the ones in
   expandable cards) opens full size in a modal when clicked. The large copy
   only downloads when it's opened.

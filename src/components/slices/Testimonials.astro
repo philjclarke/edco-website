@@ -1,0 +1,142 @@
+---
+/*
+  Testimonials, in two variations:
+    Chosen — the ones picked, in the editor's order. One is shown large and
+             centred; two or more are cards.
+    All    — every testimonial, or every one in a category, newest first,
+             with a filter button for each category in use and a Show more
+             button. Used on the Testimonials page.
+  Each is the words, then the name in bold, then the job title and company.
+  The text colours follow the background. With none to show, it is left out.
+*/
+import type { Slice } from '@prismicio/client';
+import Section from '../Section.astro';
+import SectionHead from '../SectionHead.astro';
+import Button from '../Button.astro';
+import { hrefOf, textOf } from '@/lib/prismic';
+import { testimonials, type Testimonial } from '@/lib/testimonials';
+import { toneOf } from '../sections/tone';
+
+const { slice } = Astro.props as { slice: Slice };
+const p = slice.primary as Record<string, any>;
+const everything = (slice as any).variation === 'all';
+const tone = toneOf(p.background ?? (everything ? 'white' : 'navy'));
+const dark = tone === 'dark';
+const muted = dark ? 'text-ondark-muted' : 'text-ink-muted';
+const strong = dark ? 'text-ondark' : 'text-ink';
+
+const { all, byId, categories } = await testimonials(Astro.locals);
+const shown: Testimonial[] = everything
+  ? all.filter((t) => !p.category?.id || t.categories.some((c) => c.id === p.category.id))
+  : ((p.items ?? []) as any[]).map((x) => byId.get(x.testimonial?.id)).filter((t): t is Testimonial => !!t);
+
+// With one category chosen there's nothing to filter by.
+const used = everything && p.filters !== false && !p.category?.id ? categories.filter((c) => shown.some((t) => t.categories.includes(c))) : [];
+const filters = used.length > 1 ? [{ slug: 'all', name: 'All' }, ...used] : [];
+const pageSize = everything ? Number(p.count) || 12 : 0;
+
+const single = !everything && shown.length === 1;
+const headed = !!(textOf(p.heading) || textOf(p.eyebrow) || textOf(p.intro));
+const button = !everything && textOf(p.button_label) ? hrefOf(p.button_link) : null;
+const byline = (t: Testimonial) => [t.jobTitle, t.company].filter(Boolean).join(', ');
+// A short one carries the display size; a long one would fill the screen.
+const size = (t: Testimonial) => (t.length <= 140 ? 'text-display' : t.length <= 320 ? 'text-title' : 'text-lead');
+---
+
+{
+  shown.length > 0 && (
+    <Section tone={tone} size={single ? 'md' : 'lg'}>
+      {headed && (
+        <SectionHead
+          eyebrow={textOf(p.eyebrow) || undefined}
+          title={textOf(p.heading)}
+          lead={textOf(p.intro) || undefined}
+          align={single ? 'center' : 'left'}
+          tone={dark ? 'dark' : 'light'}
+        />
+      )}
+      {single ? (
+        <figure class:list={['mx-auto max-w-4xl text-center', headed && 'mt-12']}>
+          <div class="mx-auto mb-8 h-1 w-16 rounded-full grad-rule" />
+          <blockquote class:list={['space-y-4 font-display font-bold', size(shown[0])]} set:html={shown[0].html} />
+          <figcaption class:list={['mt-8', muted]}>
+            {shown[0].name && <span class:list={['block font-bold', strong]}>{shown[0].name}</span>}
+            {byline(shown[0]) && <span class="mt-1 block text-sm">{byline(shown[0])}</span>}
+          </figcaption>
+        </figure>
+      ) : (
+        <>
+          {filters.length > 0 && (
+            <div data-toolbar hidden class:list={[headed && 'mt-10']}>
+              <div role="group" aria-label="Show testimonials from" class="flex flex-wrap gap-2">
+                {filters.map((f, i) => (
+                  <button
+                    type="button"
+                    data-filter={f.slug}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    class:list={[
+                      'rounded-full border px-4 py-2 font-display text-sm font-semibold transition',
+                      dark
+                        ? 'border-navy-600 text-ondark hover:border-orange aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-navy-900'
+                        : 'border-line text-ink hover:border-ink aria-pressed:border-navy-900 aria-pressed:bg-navy-900 aria-pressed:text-ondark',
+                    ]}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <ul
+            data-listing={everything ? '' : undefined}
+            data-page-size={pageSize || undefined}
+            class:list={[
+              'grid gap-5 md:grid-cols-2',
+              !(shown.length === 2 || (!everything && shown.length === 4)) && 'lg:grid-cols-3',
+              filters.length ? 'mt-8' : headed && 'mt-12',
+            ]}
+          >
+            {shown.map((t, i) => (
+              <li
+                tabindex={everything ? -1 : undefined}
+                data-kind={everything ? t.categories.map((c) => c.slug).join(' ') : undefined}
+                hidden={pageSize > 0 && i >= pageSize}
+                class="rounded-card"
+              >
+                <figure class:list={['flex h-full flex-col rounded-card border p-7 md:p-8', dark ? 'border-navy-700 bg-navy-800' : 'border-line bg-paper']}>
+                  <div class="h-1 w-12 rounded-full grad-rule" />
+                  <blockquote class="mt-5 flex-1 space-y-3 text-intro" set:html={t.html} />
+                  <figcaption class:list={['mt-6 text-sm', muted]}>
+                    {t.name && <span class:list={['block text-base font-bold', strong]}>{t.name}</span>}
+                    {byline(t) && <span class="mt-1 block">{byline(t)}</span>}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          {everything && shown.length > pageSize && (
+            <div class="mt-10 flex justify-center">
+              <button
+                type="button"
+                data-more
+                class:list={[
+                  'inline-flex items-center justify-center rounded-full border px-5 py-3 font-display text-sm font-semibold transition',
+                  dark ? 'border-navy-600 text-ondark hover:border-orange hover:text-orange' : 'border-line text-ink hover:border-ink hover:bg-mist',
+                ]}
+              >Show more</button>
+            </div>
+          )}
+        </>
+      )}
+      {button && (
+        <div class:list={['mt-10 flex', single && 'justify-center']}>
+          <Button href={button} variant={dark ? 'ghost-dark' : 'ghost'}>{textOf(p.button_label)}</Button>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+<script>
+  import '@/scripts/listing';
+</script>

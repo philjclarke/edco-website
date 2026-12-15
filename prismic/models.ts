@@ -222,6 +222,39 @@ export const components: SharedSliceModel[] = [
     },
   ]),
 
+  // Dec 2026: testimonials are entries of their own (see `testimonial` below), so
+  // one can appear on several pages and on the page that lists them all.
+  slice('testimonials', 'Testimonials', 'What clients say: testimonials you pick, or all of them with category filters. Each one is written once, as a Testimonial, and reused wherever you need it.', [
+    {
+      id: 'default',
+      name: 'Chosen',
+      description: 'The testimonials you pick, in your order. One on its own is shown large; two or more are cards.',
+      primary: {
+        eyebrow: sectionHeader('Optional, e.g. What our clients say'),
+        heading: text('Header', 'Optional'),
+        intro: text('Text', 'Optional'),
+        items: group('Testimonials', { testimonial: pageLink('Testimonial', ['testimonial']) }),
+        button_label: text('Button label', 'Optional, e.g. See all testimonials'),
+        button_link: link('Button link'),
+        background: BACKGROUND('navy'),
+      },
+    },
+    {
+      id: 'all',
+      name: 'All',
+      description: 'Every testimonial, or every one in a category, filled in automatically, newest first. Optional filter buttons, one for each category in use.',
+      primary: {
+        eyebrow: sectionHeader('Optional, e.g. What our clients say'),
+        heading: text('Header', 'Optional'),
+        intro: text('Text', 'Optional'),
+        category: pageLink('Only this category (leave blank for all)', ['testimonial_category']),
+        filters: boolean('Filter buttons (All, then each category)', true),
+        count: number('How many show before the Show more button', 'Leave blank for 12'),
+        background: BACKGROUND('white'),
+      },
+    },
+  ]),
+
   slice('outcomes', 'Outcomes we can help with', 'Cards for the outcomes you pick, each filled from that page’s Preview tab.', {
     eyebrow: sectionHeader(),
     heading: text('Header'),
@@ -677,6 +710,44 @@ const caseStudy: CustomTypeModel = {
   },
 };
 
+/* ---------- testimonials ---------- */
+
+/*
+  Not pages: a testimonial has no address of its own, and appears through the
+  Testimonials component. Categories are entries too, so EdCo can add or
+  rename one without a developer, and a testimonial can be in several.
+*/
+const testimonial: CustomTypeModel = {
+  id: 'testimonial',
+  label: 'Testimonial',
+  repeatable: true,
+  format: 'custom',
+  status: true,
+  json: {
+    Testimonial: {
+      quote: { type: 'StructuredText', config: { label: 'Testimonial text', placeholder: 'What they said. No quote marks needed: the site adds them', multi: 'paragraph,strong,em' } },
+      name: text('Name', 'Shown in bold, e.g. Sam Example'),
+      job_title: text('Job title', 'e.g. Head of Marketing'),
+      company: text('Company', 'e.g. Example Publishing'),
+      categories: group('Categories', { category: pageLink('Category', ['testimonial_category']) }),
+    },
+  },
+};
+
+const testimonialCategory: CustomTypeModel = {
+  id: 'testimonial_category',
+  label: 'Testimonial category',
+  repeatable: true,
+  format: 'custom',
+  status: true,
+  json: {
+    Category: {
+      name: text('Name', 'Shown on the filter button, e.g. Publishers'),
+      order: number('Order', 'Lower numbers come first, e.g. 10, 20, 30. Blank goes last'),
+    },
+  },
+};
+
 /* Replaced by Insight and Opinion (Oct 2026). Disabled, so it can't be used
    for new pages; its three old documents can be deleted in Prismic. */
 const oldArticle: CustomTypeModel = {
@@ -700,4 +771,4 @@ const oldArticle: CustomTypeModel = {
   },
 };
 
-customTypes.push(...specs.map((s) => fromSpec(s.id, s.label, s.fields)), caseStudy, oldArticle);
+customTypes.push(...specs.map((s) => fromSpec(s.id, s.label, s.fields)), caseStudy, testimonial, testimonialCategory, oldArticle);
