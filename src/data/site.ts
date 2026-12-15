@@ -75,6 +75,7 @@ export const footerEdCo: { heading: string; links: NavLink[] } = {
   links: [
     { label: 'About EdCo', href: '/about/' },
     { label: 'Our people', href: '/about/our-people/' },
+  { label: 'Testimonials', href: '/about/testimonials/' },
     { label: 'Insights & opinion', href: '/insights/' },
     { label: 'Agencies & partners', href: '/agencies-and-partners/' },
     { label: 'For educators', href: '/for-educators/' },
